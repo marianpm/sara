@@ -1,4 +1,5 @@
 // src/features/entregas/components/EntregasPanel.jsx
+import { formatearKg } from "../../../shared/utils/formatoPeso";
 import React, { useState } from "react";
 import { Card, CardContent } from "../../../shared/ui/card";
 import { Button } from "../../../shared/ui/button";
@@ -186,7 +187,7 @@ export default function EntregasPanel({
 
                                 <span className="font-semibold text-slate-900">
                                   {" "}
-                                  — {prod.peso} kg
+                                  — {formatearKg(prod.peso)}
                                 </span>
                               </li>
                             );
@@ -296,7 +297,7 @@ export default function EntregasPanel({
 
                                 <span className="font-semibold text-slate-900">
                                   {" "}
-                                  — {prod.peso} kg
+                                  — {formatearKg(prod.peso)}
                                 </span>
                               </li>
                             );
@@ -356,6 +357,7 @@ export default function EntregasPanel({
           fecha={hojaRutaConfig?.fecha}
           pedidos={hojaRutaConfig?.lista ?? []}
           clientes={clientesSupabase}
+          usuarioActual={usuarioActual}
           onClose={cerrarHojaRuta}
         />
       </CardContent>
