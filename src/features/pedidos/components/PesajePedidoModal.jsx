@@ -2,6 +2,11 @@ import React, { useRef, useState } from "react";
 import { Card } from "../../../shared/ui/card";
 import { Button } from "../../../shared/ui/button";
 import { Input } from "../../../shared/ui/input";
+import {
+  formatearKg,
+  formatearKgPromedio,
+  formatearPesoEnEdicion,
+} from "../../../shared/utils/formatoPeso";
 
 const normalizarNumero = (valor) => {
   if (valor === "" || valor == null) return null;
@@ -30,28 +35,6 @@ const calcularPesoPromedio = (pesoKg, cantidad) => {
   if (!(peso > 0) || !(cant > 0)) return null;
 
   return peso / cant;
-};
-
-const formatearKgPromedio = (valor) => {
-  const numero = Number(valor);
-
-  if (!Number.isFinite(numero)) return "-";
-
-  return `${numero.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} kg/pieza`;
-};
-
-const formatearKg = (valor) => {
-  const numero = Number(valor);
-
-  if (!Number.isFinite(numero)) return "-";
-
-  return `${numero.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} kg`;
 };
 
 const crearPesadaParcial = (peso = "") => ({
@@ -180,6 +163,8 @@ const autocompleteSalt = autocompleteSaltRef.current;
   });
 
   const actualizarPeso = (index, value) => {
+    value = value.replace(",", ".");
+
     if (value === "") {
       setPesosTemp((prev) => {
         const nuevo = [...prev];
@@ -330,6 +315,8 @@ const autocompleteSalt = autocompleteSaltRef.current;
     }
 
     if (campo === "peso") {
+      value = value.replace(",", ".");
+
       if (!esDecimalEnEdicionValido(value)) return;
 
       const numero = normalizarNumero(value);
@@ -458,7 +445,7 @@ const autocompleteSalt = autocompleteSaltRef.current;
                           type="text"
                           inputMode="decimal"
                           className="h-8 flex-1 text-center text-sm"
-                          value={pesosTemp[i] ?? ""}
+                          value={formatearPesoEnEdicion(pesosTemp[i])}
                           disabled={guardando}
                           onChange={(e) => actualizarPeso(i, e.target.value)}
                           placeholder="kg"
@@ -536,7 +523,7 @@ const autocompleteSalt = autocompleteSaltRef.current;
                             type="text"
                             inputMode="decimal"
                             className="h-8 text-center text-sm"
-                            value={linea.peso}
+                            value={formatearPesoEnEdicion(linea.peso)}
                             disabled={guardando}
                             onChange={(e) =>
                               actualizarParcial(

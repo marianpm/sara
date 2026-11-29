@@ -49,6 +49,30 @@ const formatDeltaMeters = (meters) => {
   return `${sign}${formatMeters(Math.abs(meters))}`;
 };
 
+const formatMoneda = (valor) => {
+  const numero = Number(valor);
+  if (!Number.isFinite(numero)) return "-";
+
+  return numero.toLocaleString("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+};
+
+const obtenerImportePedido = (pedido) => {
+  const directo = toNumberOrNull(
+    pedido?.precio_total
+  );
+
+  if (directo != null) return directo;
+
+  const productos = pedido?.productos ?? pedido?.items ?? [];
+
+  if (!Array.isArray(productos)) return 0;
+};
+
 const normalizarPedidoParaDetalle = (pedido) => ({
   ...pedido,
   cliente: pedido.cliente ?? pedido.cliente_nombre ?? "-",
@@ -80,6 +104,7 @@ const buildParadas = (pedidos) =>
           p.direccion_entrega_lng ??
           null
       ),
+      importe: obtenerImportePedido(p),
       pedidoDetalle: p.clienteRegistro || normalizarPedidoParaDetalle(p),
     }))
     .filter(
@@ -293,6 +318,7 @@ export default function HojaRutaModal({
   fecha,
   pedidos,
   clientes = [],
+  usuarioActual,
   onClose,
 }) {
   const [cargando, setCargando] = useState(false);
@@ -452,6 +478,27 @@ export default function HojaRutaModal({
         distanciaAcumuladaMetros: acumuladoMetros,
       };
     });
+  }, [ruta]);
+
+  const resumenRentabilidadRuta = useMemo(() => {
+    const paradasRuta = ruta?.paradasOrdenadas ?? [];
+
+    const totalImporte = paradasRuta.reduce(
+      (acc, parada) => acc + Number(parada.importe || 0),
+      0
+    );
+
+    const kilometros =
+      ruta?.distanciaMetros > 0 ? ruta.distanciaMetros / 1000 : 0;
+
+    const facturacionPorKm =
+      totalImporte > 0 && kilometros > 0 ? totalImporte / kilometros : null;
+
+    return {
+      totalImporte,
+      kilometros,
+      facturacionPorKm,
+    };
   }, [ruta]);
 
   const construirParadaCandidata = () => {
@@ -665,15 +712,39 @@ export default function HojaRutaModal({
                         <span className="font-semibold">Paradas:</span>{" "}
                         {paradasConAcumulado.length}
                       </div>
+
                       <div>
                         <span className="font-semibold">Distancia total:</span>{" "}
                         {formatMeters(ruta.distanciaMetros)}
                       </div>
+
                       <div>
                         <span className="font-semibold">Tiempo total:</span>{" "}
                         {formatSeconds(ruta.duracionSegundos)}
                       </div>
                     </div>
+
+                    {(usuarioActual?.rol === "Admin") && (
+                      <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                        <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                          <div className="text-xs text-slate-500">Facturación</div>
+                          <div className="font-semibold text-slate-900">
+                            {resumenRentabilidadRuta.totalImporte > 0
+                              ? formatMoneda(resumenRentabilidadRuta.totalImporte)
+                              : "-"}
+                          </div>
+                        </div>
+
+                        <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                          <div className="text-xs text-slate-500">Facturación / km</div>
+                          <div className="font-semibold text-slate-900">
+                            {resumenRentabilidadRuta.facturacionPorKm != null
+                              ? `${formatMoneda(resumenRentabilidadRuta.facturacionPorKm)} / km`
+                              : "-"}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="rounded-xl border p-3">
