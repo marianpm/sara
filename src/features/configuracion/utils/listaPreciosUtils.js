@@ -39,6 +39,7 @@ const PRODUCTOS_CONFIG = {
       "sin prensar": "4,5 - 5,5",
       parma: "4,5 - 5,5",
       cuadrado: "4,5 - 5,5",
+      espanol: "4 - 5",
     },
   },
   5: {
