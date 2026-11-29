@@ -7,16 +7,23 @@ function armarDetalleMercaderia(payload) {
 
   if (payload.patas_cantidad || payload.patas_peso_kg) {
     partes.push(
-      `patas: ${payload.patas_cantidad || 0} un. / ${payload.patas_peso_kg || 0} kg`
+      `patas: ${payload.patas_cantidad || 0} un. / ${payload.patas_peso_kg || 0} kg` +
+        (payload.patas_precio_kg ? ` / $${payload.patas_precio_kg} kg` : "")
     );
   }
 
   if (payload.unto_peso_kg) {
-    partes.push(`unto: ${payload.unto_peso_kg} kg`);
+    partes.push(
+      `unto: ${payload.unto_peso_kg} kg` +
+        (payload.unto_precio_kg ? ` / $${payload.unto_precio_kg} kg` : "")
+    );
   }
 
   if (payload.carne_peso_kg) {
-    partes.push(`carne: ${payload.carne_peso_kg} kg`);
+    partes.push(
+      `carne: ${payload.carne_peso_kg} kg` +
+        (payload.carne_precio_kg ? ` / $${payload.carne_precio_kg} kg` : "")
+    );
   }
 
   return partes.length > 0 ? partes.join(", ") : "sin detalle";
@@ -82,9 +89,13 @@ export function useIngresosMercaderiaSupabase({
 
           patas_cantidad: payload.patas_cantidad,
           patas_peso_kg: payload.patas_peso_kg,
+          patas_precio_kg: payload.patas_precio_kg,
 
           unto_peso_kg: payload.unto_peso_kg,
+          unto_precio_kg: payload.unto_precio_kg,
+
           carne_peso_kg: payload.carne_peso_kg,
+          carne_precio_kg: payload.carne_precio_kg,
 
           observaciones: payload.observaciones || null,
           usuario: usuarioNombre,
