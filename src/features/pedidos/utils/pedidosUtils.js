@@ -131,13 +131,4 @@ export const calcularPesoPromedioProducto = (prod) => {
   return peso / cantidad;
 };
 
-export const formatearKgPromedio = (valor) => {
-  const numero = Number(valor);
-
-  if (!Number.isFinite(numero)) return "-";
-
-  return `${numero.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} kg/pieza`;
-};
+export { formatearKgPromedio } from "../../../shared/utils/formatoPeso";
