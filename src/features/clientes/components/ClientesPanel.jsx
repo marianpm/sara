@@ -1,4 +1,5 @@
 // src/features/clientes/components/ClientesPanel.jsx
+import { formatearKg } from "../../../shared/utils/formatoPeso";
 import React, { useMemo, useState } from "react";
 import { Button } from "../../../shared/ui/button";
 import { Card, CardContent } from "../../../shared/ui/card";
@@ -443,24 +444,26 @@ export default function ClientesPanel({
 
       <Card>
         <CardContent className="p-4">
-          <div className="flex gap-2 rounded-full bg-slate-100 p-1">
-            <Button
-              type="button"
-              variant={vistaClientes === "listado" ? "default" : "ghost"}
-              className="rounded-full text-xs sm:text-sm"
-              onClick={() => setVistaClientes("listado")}
-            >
-              Listado
-            </Button>
+          <div className="flex justify-end">
+            <div className="inline-flex max-w-full gap-2 rounded-full bg-slate-100 p-1">
+              <Button
+                type="button"
+                variant={vistaClientes === "listado" ? "default" : "ghost"}
+                className="rounded-full text-xs sm:text-sm"
+                onClick={() => setVistaClientes("listado")}
+              >
+                Listado
+              </Button>
 
-            <Button
-              type="button"
-              variant={vistaClientes === "mapa" ? "default" : "ghost"}
-              className="rounded-full text-xs sm:text-sm"
-              onClick={() => setVistaClientes("mapa")}
-            >
-              Clientes en mapa
-            </Button>
+              <Button
+                type="button"
+                variant={vistaClientes === "mapa" ? "default" : "ghost"}
+                className="rounded-full text-xs sm:text-sm"
+                onClick={() => setVistaClientes("mapa")}
+              >
+                Clientes en mapa
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -1046,9 +1049,7 @@ export default function ClientesPanel({
                               </td>
 
                               <td className="px-4 py-3 text-right">
-                                {prod.peso != null && !Number.isNaN(Number(prod.peso))
-                                  ? `${prod.peso} kg`
-                                  : "-"}
+                                {formatearKg(prod.peso)}
                               </td>
 
                               <td className="px-4 py-3 text-right">
