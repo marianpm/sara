@@ -1,5 +1,6 @@
 // src/shared/layout/components/AppSidebar.jsx
 import React from "react";
+import { insumosHabilitados } from "../../features/planta/insumos/insumosUtils";
 import { Button } from "../ui/button";
 
 const MENU_ADMIN = [
@@ -11,7 +12,7 @@ const MENU_ADMIN = [
   { id: "configuracion", label: "Configuración" },
 ];
 
-const MENU_OPERARIO = [{ id: "pedidos", label: "Pedidos" }];
+const MENU_OPERARIO = [{ id: "pedidos", label: "Pedidos" }, ...(insumosHabilitados ? [{ id: "planta", label: "Planta" }] : [])];
 
 const MENU_CORREDOR = [{ id: "pedidos", label: "Pedidos" }];
 
@@ -20,6 +21,7 @@ const PLANTA_SUBMENU = [
   { id: "tachosSal", label: "Tachos Sal" },
   { id: "secaderos", label: "Secaderos" },
   { id: "tableros", label: "Tableros" },
+  { id: "insumos", label: "Insumos" },
 ];
 
 export default function AppSidebar({
@@ -43,11 +45,13 @@ export default function AppSidebar({
       ? menuBase.filter((item) => item.id !== "cuentaCorriente")
       : menuBase;
 
+  const submenuPlanta = PLANTA_SUBMENU.filter((item) => (item.id !== "insumos" || insumosHabilitados) && (rol === "Admin" || item.id === "insumos"));
+
   const irASeccion = (seccionId) => {
     setSeccionActual(seccionId);
 
-    if (seccionId === "planta" && !plantaSubseccion) {
-      setPlantaSubseccion?.("proveedores");
+    if (seccionId === "planta" && (rol === "Operario" || !plantaSubseccion)) {
+      setPlantaSubseccion?.(rol === "Operario" ? "insumos" : "proveedores");
     }
   };
 
@@ -82,7 +86,7 @@ export default function AppSidebar({
 
                 {item.id === "planta" && seccionActual === "planta" && (
                   <div className="ml-5 mt-2 mb-2 border-l border-slate-200 pl-3 space-y-1">
-                    {PLANTA_SUBMENU.map((subitem) => {
+                    {submenuPlanta.map((subitem) => {
                       const subActive = plantaSubseccion === subitem.id;
 
                       return (
@@ -137,7 +141,7 @@ export default function AppSidebar({
 
         {seccionActual === "planta" && (
           <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-            {PLANTA_SUBMENU.map((subitem) => {
+            {submenuPlanta.map((subitem) => {
               const subActive = plantaSubseccion === subitem.id;
 
               return (
