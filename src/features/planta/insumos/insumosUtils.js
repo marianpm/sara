@@ -1,8 +1,7 @@
 export const ESTADOS_INSUMOS = ["Pendiente", "Aprobado", "Rechazado", "Comprado"];
 export const TAMANO_PAGINA = 20;
-// Habilitación temporal: desarrollo local o compilación explícita --mode testing.
-// Producción se habilitará después de migrar autenticación y permisos.
-export const insumosHabilitados = Boolean(import.meta.env?.DEV || import.meta.env?.MODE === "testing");
+// Disponible en todos los ambientes; el acceso sigue limitado por rol.
+export const insumosHabilitados = true;
 
 export const limpiarNombre = (valor) => String(valor ?? "").trim().replace(/\s+/g, " ");
 export const normalizarInsumo = (valor) => limpiarNombre(valor)
