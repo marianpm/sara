@@ -25,6 +25,7 @@ import { useMisPedidosSupabase } from "./features/pedidos/hooks/useMisPedidosSup
 
 import AppSidebar from "./shared/layout/AppSidebar";
 import PlantaPanel from "./features/planta/PlantaPanel";
+import { insumosHabilitados } from "./features/planta/insumos/insumosUtils";
 import ClientesPanel from "./features/clientes/components/ClientesPanel";
 import CuentaCorrientePanel from "./features/cuenta-corriente/components/CuentaCorrientePanel";
 import { useCuentaCorrienteSupabase } from "./features/cuenta-corriente/hooks/useCuentaCorrienteSupabase";
@@ -145,10 +146,10 @@ export default function Sara({ usuarioActual }) {
   });
 
   useEffect(() => {
-    if (!esAdmin && seccionActual !== "pedidos") {
+    if (!esAdmin && seccionActual !== "pedidos" && !(esOperario && insumosHabilitados && seccionActual === "planta")) {
       setSeccionActual("pedidos");
     }
-  }, [esAdmin, seccionActual]);
+  }, [esAdmin, esOperario, seccionActual]);
 
   useEffect(() => {
     // Cada vez que cambia el usuario (o su rol), reseteamos la pestaña inicial
@@ -410,7 +411,7 @@ export default function Sara({ usuarioActual }) {
   return (
     <>
       <div className="min-h-screen bg-slate-50 md:flex">
-        {!esOperario && (
+        {(!esOperario || insumosHabilitados) && (
           <AppSidebar
             usuarioActual={usuarioActual}
             seccionActual={seccionActual}
@@ -608,10 +609,10 @@ export default function Sara({ usuarioActual }) {
             />
           )}
 
-          {esAdmin && seccionActual === "planta" && (
+          {(esAdmin || (esOperario && insumosHabilitados)) && seccionActual === "planta" && (
             <PlantaPanel
               usuarioActual={usuarioActual}
-              seccion={plantaSubseccion}
+              seccion={esAdmin ? plantaSubseccion : "insumos"}
             />
           )}
 
