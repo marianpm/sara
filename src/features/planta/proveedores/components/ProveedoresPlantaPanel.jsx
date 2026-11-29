@@ -16,12 +16,15 @@ const crearModeloVacio = () => ({
   proveedorOtro: "",
   patasCantidad: "",
   patasPesoInformadoProveedor: "",
+  patasPrecioKg: "",
   patasPesadasCarros: [
-  { cantidad: "", pesoKg: "" },
-  { cantidad: "", pesoKg: "" },
-],
+    { cantidad: "", pesoKg: "" },
+    { cantidad: "", pesoKg: "" },
+  ],
   untoPesoKg: "",
+  untoPrecioKg: "",
   carnePesoKg: "",
+  carnePrecioKg: "",
   observaciones: "",
 });
 
@@ -90,6 +93,17 @@ function formatKgPorPata(valor) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })} kg/pata`;
+}
+
+function formatMoneda(valor) {
+  if (valor == null || Number.isNaN(Number(valor))) return "-";
+
+  return Number(valor).toLocaleString("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
 }
 
 function calcularPesoPromedio(pesoKg, cantidad) {
@@ -190,6 +204,10 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
   const patasCantidadNumero = normalizarEntero(form.patasCantidad);
   const patasCantidadCarros = sumarCantidadCarros(form.patasPesadasCarros);
   const patasPesoTotalKg = sumarPesadasCarros(form.patasPesadasCarros);
+
+  const patasPrecioKg = normalizarNumero(form.patasPrecioKg);
+  const untoPrecioKg = normalizarNumero(form.untoPrecioKg);
+  const carnePrecioKg = normalizarNumero(form.carnePrecioKg);
 
   const patasPesoInformadoProveedor = normalizarNumero(
     form.patasPesoInformadoProveedor
@@ -452,6 +470,10 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
     const untoPesoKg = normalizarNumero(form.untoPesoKg);
     const carnePesoKg = normalizarNumero(form.carnePesoKg);
 
+    const patasPrecioKg = normalizarNumero(form.patasPrecioKg);
+    const untoPrecioKg = normalizarNumero(form.untoPrecioKg);
+    const carnePrecioKg = normalizarNumero(form.carnePrecioKg);
+
     const carrosConDatos = form.patasPesadasCarros.filter(carroTieneDatos);
 
     const cargoPatas = form.patasCantidad !== "" || carrosConDatos.length > 0;
@@ -493,6 +515,18 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
 
     if (carnePesoKg != null && carnePesoKg <= 0) {
       return "El peso de carne debe ser mayor a 0.";
+    }
+
+    if (patasPrecioKg != null && patasPrecioKg <= 0) {
+      return "El precio por kg de patas debe ser mayor a 0.";
+    }
+
+    if (untoPrecioKg != null && untoPrecioKg <= 0) {
+      return "El precio por kg de unto debe ser mayor a 0.";
+    }
+
+    if (carnePrecioKg != null && carnePrecioKg <= 0) {
+      return "El precio por kg de carne debe ser mayor a 0.";
     }
 
     if (!(patasPesoKg > 0) && !(untoPesoKg > 0) && !(carnePesoKg > 0)) {
@@ -540,9 +574,13 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
 
         patas_cantidad: normalizarEntero(form.patasCantidad),
         patas_peso_kg: patasPesoTotalKg > 0 ? patasPesoTotalKg : null,
+        patas_precio_kg: normalizarNumero(form.patasPrecioKg),
 
         unto_peso_kg: normalizarNumero(form.untoPesoKg),
+        unto_precio_kg: normalizarNumero(form.untoPrecioKg),
+
         carne_peso_kg: normalizarNumero(form.carnePesoKg),
+        carne_precio_kg: normalizarNumero(form.carnePrecioKg),
 
         observaciones: mostrarObservacionesIngreso
           ? form.observaciones.trim() || null
@@ -681,7 +719,7 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
                     <h3 className="font-semibold">Patas</h3>
                   </div>
 
-                  <div className="grid gap-3 md:grid-cols-3 md:items-end">
+                  <div className="grid gap-3 md:grid-cols-4 md:items-end">
                     <div className="space-y-1">
                       <label className="block text-sm font-medium leading-5">
                         Cantidad total
@@ -718,6 +756,20 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
                       <div className="flex h-10 w-full items-center rounded-md border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900">
                         {formatKgPorPata(patasPesoPromedioInformadoProveedor)}
                       </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-sm font-medium leading-5">
+                        Precio kg<span className="font-normal text-slate-400"> (opcional)</span>
+                      </label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={form.patasPrecioKg}
+                        onChange={(e) => setCampo("patasPrecioKg", e.target.value)}
+                        placeholder="$ / kg"
+                      />
                     </div>
                   </div>
 
@@ -852,15 +904,31 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
                       <h3 className="font-semibold">Unto</h3>
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-sm font-medium">Peso kg</label>
-                      <Input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={form.untoPesoKg}
-                        onChange={(e) => setCampo("untoPesoKg", e.target.value)}
-                      />
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-sm font-medium">Peso kg</label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={form.untoPesoKg}
+                          onChange={(e) => setCampo("untoPesoKg", e.target.value)}
+                          placeholder="kg"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-sm font-medium">Precio kg</label>
+                        <span className="font-normal text-slate-400"> (opcional)</span>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={form.untoPrecioKg}
+                          onChange={(e) => setCampo("untoPrecioKg", e.target.value)}
+                          placeholder="$ / kg"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -869,15 +937,31 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
                       <h3 className="font-semibold">Carne</h3>
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-sm font-medium">Peso kg</label>
-                      <Input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={form.carnePesoKg}
-                        onChange={(e) => setCampo("carnePesoKg", e.target.value)}
-                      />
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-sm font-medium">Peso kg</label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={form.carnePesoKg}
+                          onChange={(e) => setCampo("carnePesoKg", e.target.value)}
+                          placeholder="kg"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-sm font-medium">Precio kg</label>
+                        <span className="font-normal text-slate-400"> (opcional)</span>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={form.carnePrecioKg}
+                          onChange={(e) => setCampo("carnePrecioKg", e.target.value)}
+                          placeholder="$ / kg"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1120,7 +1204,7 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
 
               {ingresosHistorialFiltrados.length > 0 && (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[980px] border-collapse text-sm">
+                  <table className="w-full min-w-[1120px] border-collapse text-sm">
                     <thead>
                       <tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
                         <th className="px-3 py-2">Fecha</th>
@@ -1128,6 +1212,7 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
                         <th className="px-3 py-2 text-right">Patas cant.</th>
                         <th className="px-3 py-2 text-right">Patas kg</th>
                         <th className="px-3 py-2 text-right">Prom. pata</th>
+                        <th className="px-3 py-2 text-right">Precio kg patas</th>
                         <th className="px-3 py-2 text-right">Unto kg</th>
                         <th className="px-3 py-2 text-right">Carne kg</th>
                         <th className="px-3 py-2">Usuario</th>
@@ -1165,6 +1250,12 @@ export default function ProveedoresPlantaPanel({ usuarioActual }) {
                                 ingreso.patas_cantidad
                               )
                             )}
+                          </td>
+
+                          <td className="px-3 py-2 text-right">
+                            {ingreso.patas_precio_kg != null
+                              ? `${formatMoneda(ingreso.patas_precio_kg)} / kg`
+                              : "-"}
                           </td>
 
                           <td className="px-3 py-2 text-right">
