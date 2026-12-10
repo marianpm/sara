@@ -15,11 +15,11 @@ const ROW_ALT = "bg-[#efefef]";
 function TablaCategoria({ titulo, filas }) {
   return (
     <div className="space-y-2">
-      <div className="text-[22px] leading-none uppercase">
+      <div className="text-[26px] leading-none uppercase">
         CATEGORIA: {titulo}
       </div>
 
-      <table className="w-full border-collapse text-[14px]">
+      <table className="w-full border-collapse text-[24px]">
         <thead>
           <tr>
             <th className={`${TH_BASE} w-[38%]`}>PRODUCTO</th>
@@ -115,7 +115,7 @@ const ListaPreciosImagen = forwardRef(function ListaPreciosImagen(
           />
         </div>
 
-        <div className="text-[22px]">{theme.fecha}</div>
+        <div className="text-[28px]">{theme.fecha}</div>
       </div>
 
       <div className="mt-8 space-y-8">
@@ -123,7 +123,7 @@ const ListaPreciosImagen = forwardRef(function ListaPreciosImagen(
           <>
             <div>
               <div
-                className="px-3 py-1 text-[16px] font-medium uppercase"
+                className="px-3 py-1 text-[28px] font-medium uppercase"
                 style={{
                   backgroundColor: theme.sectionBg,
                   color: theme.sectionText,
@@ -139,7 +139,7 @@ const ListaPreciosImagen = forwardRef(function ListaPreciosImagen(
 
             <div>
               <div
-                className="px-3 py-1 text-[16px] font-medium uppercase"
+                className="px-3 py-1 text-[28px] font-medium uppercase"
                 style={{
                   backgroundColor: theme.sectionBg,
                   color: theme.sectionText,
@@ -157,7 +157,7 @@ const ListaPreciosImagen = forwardRef(function ListaPreciosImagen(
           <>
             <div>
               <div
-                className="px-3 py-2 text-[18px] font-medium uppercase"
+                className="px-3 py-2 text-[28px] font-medium uppercase"
                 style={{
                   backgroundColor: theme.sectionBg,
                   color: theme.sectionText,
@@ -173,7 +173,7 @@ const ListaPreciosImagen = forwardRef(function ListaPreciosImagen(
 
             <div>
               <div
-                className="px-3 py-1 text-[16px] font-medium uppercase"
+                className="px-3 py-1 text-[28px] font-medium uppercase"
                 style={{
                   backgroundColor: theme.sectionBg,
                   color: theme.sectionText,
