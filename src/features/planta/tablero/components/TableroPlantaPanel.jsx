@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "../../PlantaPanel.css";
-import CamarasFrigorificasPanel from "../../camaras/components/CamarasFrigorificasPanel";
+import ChillerPanel from "../../chiller/ChillerPanel";
 
 const TABLERO_SECADEROS_URL =
   import.meta.env.VITE_TABLERO_SECADEROS_URL ||
@@ -25,10 +25,10 @@ export default function PlantaPanel({ usuarioActual }) {
         </button>
 
         <button
-          className={seccion === "camaras" ? "active" : ""}
-          onClick={() => setSeccion("camaras")}
+          className={seccion === "chiller" ? "active" : ""}
+          onClick={() => setSeccion("chiller")}
         >
-          Cámaras frigoríficas
+          Chiller de glicol
         </button>
       </div>
 
@@ -67,8 +67,8 @@ export default function PlantaPanel({ usuarioActual }) {
         </section>
       )}
 
-      {seccion === "camaras" && (
-        <CamarasFrigorificasPanel usuarioActual={usuarioActual}/>
+      {seccion === "chiller" && (
+        <ChillerPanel key={usuarioActual.id} usuarioActual={usuarioActual} />
       )}
     </div>
   );
