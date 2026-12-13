@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { supabase } from "../lib/supabaseClient";
 import { registrarLog } from "../services/logsEventos";
+import { crearSesionChiller, limpiarSesionChiller } from "../../features/planta/chiller/chillerService";
 
 export default function HeaderUsuario({ usuarioActual, setUsuarioActual }) {
   const [open, setOpen] = useState(false);
@@ -22,6 +23,12 @@ export default function HeaderUsuario({ usuarioActual, setUsuarioActual }) {
       localStorage.setItem("sara_estacion", estacion);
     }
   }, [estacion]);
+
+  useEffect(() => {
+    const abrirLogin = () => setOpen(true);
+    window.addEventListener("sara:abrir-login", abrirLogin);
+    return () => window.removeEventListener("sara:abrir-login", abrirLogin);
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -57,7 +64,13 @@ export default function HeaderUsuario({ usuarioActual, setUsuarioActual }) {
       rol: data.rol,
     };
 
+    limpiarSesionChiller();
     setUsuarioActual(usuarioObj);
+    if (usuarioObj.rol === "Admin") {
+      void crearSesionChiller(usuario, passwordValue).catch(() => {
+        console.error("No se pudo iniciar la sesión de consulta del Chiller.");
+      });
+    }
 
     if (usuarioActual) {
       registrarLog(

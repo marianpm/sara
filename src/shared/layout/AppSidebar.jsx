@@ -9,6 +9,7 @@ const MENU_ADMIN = [
   { id: "clientes", label: "Clientes" },
   { id: "facturacion", label: "Facturación" },
   { id: "cuentaCorriente", label: "Cuenta corriente" },
+  { id: "senasa", label: "Senasa" },
   { id: "configuracion", label: "Configuración" },
 ];
 
@@ -17,10 +18,10 @@ const MENU_OPERARIO = [{ id: "pedidos", label: "Pedidos" }, ...(insumosHabilitad
 const MENU_CORREDOR = [{ id: "pedidos", label: "Pedidos" }];
 
 const PLANTA_SUBMENU = [
+  { id: "tableros", label: "Tableros" },
   { id: "proveedores", label: "Proveedores" },
   { id: "tachosSal", label: "Tachos Sal" },
   { id: "secaderos", label: "Secaderos" },
-  { id: "tableros", label: "Tableros" },
   { id: "insumos", label: "Insumos" },
 ];
 
