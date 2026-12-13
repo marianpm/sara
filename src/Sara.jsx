@@ -28,6 +28,7 @@ import PlantaPanel from "./features/planta/PlantaPanel";
 import { insumosHabilitados } from "./features/planta/insumos/insumosUtils";
 import ClientesPanel from "./features/clientes/components/ClientesPanel";
 import CuentaCorrientePanel from "./features/cuenta-corriente/components/CuentaCorrientePanel";
+import SenasaPanel from "./features/senasa/SenasaPanel";
 import { useCuentaCorrienteSupabase } from "./features/cuenta-corriente/hooks/useCuentaCorrienteSupabase";
 
 
@@ -608,6 +609,8 @@ export default function Sara({ usuarioActual }) {
               aplicarSaldoAFavor={aplicarSaldoAFavor}
             />
           )}
+
+          {esAdmin && seccionActual === "senasa" && <SenasaPanel />}
 
           {(esAdmin || (esOperario && insumosHabilitados)) && seccionActual === "planta" && (
             <PlantaPanel
