@@ -12,7 +12,7 @@ import {
 } from "react-router-dom";
 
 function AppContent() {
-  const { usuarioActual, setUsuarioActual } = useUsuarioActual();
+  const { usuarioActual, setUsuarioActual, cargandoSesion, errorSesion } = useUsuarioActual();
   const location = useLocation();
 
   const esVistaPantallaCompleta = location.pathname === "/analitica";
@@ -28,7 +28,7 @@ function AppContent() {
 
       {!usuarioActual ? (
         <div className="p-4">
-          <p>Iniciá sesión...</p>
+          <p>{cargandoSesion ? "Verificando sesión..." : errorSesion || "Iniciá sesión..."}</p>
         </div>
       ) : (
         <Routes>
