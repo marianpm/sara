@@ -2,9 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { supabase } from "../lib/supabaseClient";
 import { registrarLog } from "../services/logsEventos";
-import { crearSesionChiller, limpiarSesionChiller } from "../../features/planta/chiller/chillerService";
+import { iniciarSesionSara } from "../services/sesionSara";
 
 export default function HeaderUsuario({ usuarioActual, setUsuarioActual }) {
   const [open, setOpen] = useState(false);
@@ -24,32 +23,20 @@ export default function HeaderUsuario({ usuarioActual, setUsuarioActual }) {
     }
   }, [estacion]);
 
-  useEffect(() => {
-    const abrirLogin = () => setOpen(true);
-    window.addEventListener("sara:abrir-login", abrirLogin);
-    return () => window.removeEventListener("sara:abrir-login", abrirLogin);
-  }, []);
-
   const handleLogin = async (e) => {
     e.preventDefault();
     setErrorMsg(null);
     setLoading(true);
 
-    const passwordValue = password;
-
-    const { data, error } = await supabase
-      .from("usuarios")
-      .select("id, usuario, rol, clave")
-      .eq("usuario", usuario)
-      .eq("clave", passwordValue)
-      .maybeSingle();
-
-    setLoading(false);
-
-    if (error || !data) {
-      setErrorMsg("Usuario o contraseña incorrectos");
+    let data;
+    try {
+      data = await iniciarSesionSara(usuario, password);
+    } catch (error) {
+      if (error.name !== "AbortError") setErrorMsg(error.message || "No se pudo iniciar sesión.");
+      setLoading(false);
       return;
     }
+    setLoading(false);
 
     if (usuarioActual) {
       registrarLog(
@@ -64,13 +51,7 @@ export default function HeaderUsuario({ usuarioActual, setUsuarioActual }) {
       rol: data.rol,
     };
 
-    limpiarSesionChiller();
     setUsuarioActual(usuarioObj);
-    if (usuarioObj.rol === "Admin") {
-      void crearSesionChiller(usuario, passwordValue).catch(() => {
-        console.error("No se pudo iniciar la sesión de consulta del Chiller.");
-      });
-    }
 
     if (usuarioActual) {
       registrarLog(
