@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent } from "../../../shared/ui/card";
 import { Button } from "../../../shared/ui/button";
-import { CHILLER_SESSION_EVENT, consultarChiller } from "./chillerService";
+import { consultarChiller } from "./chillerService";
 import { getTemperatureLevel } from "./chillerTemperature";
 
 const dateFormat = new Intl.DateTimeFormat("es-AR", {
@@ -49,9 +49,7 @@ export default function ChillerPanel({ usuarioActual }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 30000);
-    const session = () => setRevision(n => n + 1);
-    window.addEventListener(CHILLER_SESSION_EVENT, session);
-    return () => { clearInterval(tick); window.removeEventListener(CHILLER_SESSION_EVENT, session); };
+    return () => clearInterval(tick);
   }, []);
   useEffect(() => {
     let closed = false;
@@ -124,8 +122,7 @@ export default function ChillerPanel({ usuarioActual }) {
           </div>
           {error && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <p>{error.message}</p>
-            {error.status === 401 && <Button type="button" variant="outline" className="mt-2"
-              onClick={() => window.dispatchEvent(new Event("sara:abrir-login"))}>Iniciar sesión</Button>}
+
           </div>}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className={"rounded-2xl border p-4 " + TEMPERATURE_CARD_CLASSES[temperatureLevel]}>
