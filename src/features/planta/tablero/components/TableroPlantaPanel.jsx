@@ -14,6 +14,8 @@ export default function PlantaPanel({ usuarioActual }) {
     setIframeKey((prev) => prev + 1);
   };
 
+  if (usuarioActual?.rol !== "Admin") return null;
+
   return (
     <div className="planta-page">
       <div className="planta-tabs">
